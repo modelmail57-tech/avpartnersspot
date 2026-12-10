@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVpartnersspot - Grade 6 to 11 Tuition</title>
+    <link rel="icon" href="/images/logo.svg">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #fffdf8; color: #1f2937; }
+    a { text-decoration: none; }
+
+    /* மேல் menu */
+    nav { background: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand img { height: 46px; width: auto; display: block; }
+    .logo { font-size: 24px; font-weight: bold; background: linear-gradient(90deg, #4f46e5, #ec4899); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    nav .links a { margin-left: 16px; color: #4f46e5; font-weight: bold; }
+    nav .links .reg { background: #4f46e5; color: white; padding: 8px 16px; border-radius: 20px; }
+
+    /* பொத்தான்கள் */
+    .btn { display: inline-block; padding: 13px 28px; border-radius: 30px; font-size: 16px; font-weight: bold; border: none; cursor: pointer; margin: 6px; }
+    .btn-white { background: white; color: #4f46e5; }
+    .btn-yellow { background: #fbbf24; color: #1f2937; }
+    .btn-main { background: linear-gradient(90deg, #4f46e5, #ec4899); color: white; }
+    .btn-green { background: #16a34a; color: white; }
+
+        /* தலைப்புப் பகுதி */
+    .hero { position: relative; overflow: hidden; color: white; padding: 70px 24px 120px; background: linear-gradient(120deg, #4f46e5, #7c3aed, #ec4899, #f97316); background-size: 300% 300%; animation: bgmove 12s ease infinite; }
+    @keyframes bgmove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(253,224,71,0.7); } 70% { box-shadow: 0 0 0 18px rgba(253,224,71,0); } 100% { box-shadow: 0 0 0 0 rgba(253,224,71,0); } }
+
+    .blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.12); animation: floaty 8s ease-in-out infinite; }
+    .b1 { width: 260px; height: 260px; top: -80px; left: -60px; }
+    .b2 { width: 170px; height: 170px; bottom: 50px; left: 42%; animation-delay: 2s; }
+    .b3 { width: 330px; height: 330px; top: -130px; right: -100px; animation-delay: 4s; }
+
+    .emo { position: absolute; font-size: 40px; z-index: 1; opacity: 0.85; animation: floaty 6s ease-in-out infinite; }
+    .e1 { top: 12%; left: 5%; }
+    .e2 { top: 62%; left: 3%; animation-delay: 1s; }
+    .e3 { top: 10%; right: 7%; animation-delay: 2s; }
+    .e4 { bottom: 24%; right: 4%; animation-delay: 3s; }
+    .e5 { top: 7%; left: 46%; animation-delay: 4s; }
+
+    .hero-inner { position: relative; z-index: 2; max-width: 1050px; margin: auto; display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+    .hero-text { flex: 1 1 400px; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.55); padding: 8px 18px; border-radius: 30px; font-size: 14px; font-weight: bold; margin-bottom: 18px; }
+    .hero-text h1 { font-size: 46px; margin: 0 0 16px; line-height: 1.25; text-shadow: 0 3px 12px rgba(0,0,0,0.25); }
+    .hero-text h1 span { color: #fde047; }
+    .hero-text p { font-size: 18px; margin: 0 0 20px; line-height: 1.6; }
+    .chips { margin-bottom: 24px; }
+    .chip { display: inline-block; background: white; color: #4f46e5; font-weight: bold; font-size: 14px; padding: 7px 14px; border-radius: 20px; margin: 4px 4px 4px 0; }
+    .pulse { animation: pulse 2s infinite; }
+
+    .hero-img { flex: 1 1 320px; position: relative; text-align: center; }
+    .frame { width: 100%; max-width: 420px; height: 340px; margin: auto; border-radius: 30% 70% 60% 40% / 40% 40% 60% 60%; overflow: hidden; border: 6px solid rgba(255,255,255,0.65); box-shadow: 0 12px 35px rgba(0,0,0,0.35); background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 110px; }
+    .frame img { width: 100%; height: 100%; object-fit: cover; }
+    .fcard { position: absolute; background: white; color: #1f2937; border-radius: 16px; padding: 10px 16px; font-weight: bold; box-shadow: 0 8px 22px rgba(0,0,0,0.3); animation: floaty 5s ease-in-out infinite; }
+    .fcard small { display: block; color: #6b7280; font-weight: normal; }
+    .fc1 { top: 8px; left: 0; }
+    .fc2 { bottom: 12px; right: 0; animation-delay: 2s; }
+
+    .wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 70px; display: block; z-index: 1; }
+    .stats { z-index: 5; }
+    @media (max-width: 700px) { .emo { display: none; } .frame { height: 260px; } }
+
+    /* எண்ணிக்கைப் பட்டை */
+    .stats { max-width: 900px; margin: -35px auto 0; background: white; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.12); display: flex; justify-content: space-around; flex-wrap: wrap; padding: 22px 10px; position: relative; }
+    .stat { text-align: center; padding: 6px 14px; }
+    .stat b { display: block; font-size: 28px; color: #ec4899; }
+    .stat span { color: #6b7280; font-size: 14px; }
+
+    /* பொதுப் பகுதிகள் */
+    section { padding: 55px 24px; max-width: 1050px; margin: auto; text-align: center; }
+    section h2 { font-size: 30px; margin: 0 0 8px; color: #4f46e5; }
+    section .sub { color: #6b7280; margin-bottom: 30px; }
+
+    /* பாட அட்டைகள் */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+    .card { border-radius: 20px; padding: 28px 16px; color: white; box-shadow: 0 6px 18px rgba(0,0,0,0.15); transition: transform 0.2s; }
+    .card:hover { transform: translateY(-8px); }
+    .card .icon { font-size: 46px; }
+    .card h3 { margin: 10px 0 4px; font-size: 22px; }
+    .card .grade { opacity: 0.9; font-size: 14px; }
+    .card .fee { margin-top: 12px; background: rgba(255,255,255,0.25); border-radius: 20px; padding: 6px 0; font-weight: bold; font-size: 18px; }
+    .c1 { background: linear-gradient(135deg, #f97316, #fb923c); }
+    .c2 { background: linear-gradient(135deg, #16a34a, #4ade80); }
+    .c3 { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+    .c4 { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+    .c5 { background: linear-gradient(135deg, #db2777, #f472b6); }
+
+    /* நன்மைகள் */
+    .band { background: linear-gradient(135deg, #eef2ff, #fdf2f8); max-width: none; }
+    .benefits { max-width: 1050px; margin: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .benefit { background: white; padding: 24px 18px; border-radius: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    .benefit .big { font-size: 40px; }
+
+    /* சேருவது எப்படி */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; }
+    .step { background: white; border-radius: 18px; padding: 26px 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    .num { width: 50px; height: 50px; margin: 0 auto 12px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #ec4899); color: white; font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+
+    /* படங்கள் */
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .photo { height: 220px; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+    .photo img { width: 100%; height: 100%; object-fit: cover; }
+    .photo.noimg { display: flex; align-items: center; justify-content: center; font-size: 64px; color: white; }
+    .g1.noimg { background: linear-gradient(135deg, #f97316, #fbbf24); }
+    .g2.noimg { background: linear-gradient(135deg, #2563eb, #22d3ee); }
+    .g3.noimg { background: linear-gradient(135deg, #db2777, #a78bfa); }
+
+    /* Form */
+    .formbox { background: linear-gradient(135deg, #4f46e5, #ec4899); max-width: none; }
+    .formbox h2 { color: white; }
+    .formbox .sub { color: #fce7f3; }
+    form { max-width: 400px; margin: auto; text-align: left; background: white; padding: 26px; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+    form input, form textarea { width: 100%; padding: 12px; margin-bottom: 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; font-family: Arial, sans-serif; }
+
+    /* தொடர்பு + கீழ்ப் பகுதி */
+    .phone { font-size: 24px; font-weight: bold; color: #4f46e5; }
+    .footer-meta a,
+.footer-meta a:visited,
+.footer-meta a:hover {
+  color: #fde047 !important;
+  font-weight: bold;
+}
+footer { background: #1f2937;color: #eaedf0; font-weight: bold; text-align: center; padding: 26px 20px; }
+    /* மிதக்கும் WhatsApp */
+    .wa { position: fixed; right: 18px; bottom: 18px; background: #16a34a; color: white; border-radius: 30px; padding: 13px 20px; font-weight: bold; box-shadow: 0 6px 18px rgba(0,0,0,0.3); z-index: 20; }
+
+    @media (max-width: 600px) { .hero-text h1 { font-size: 28px; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+     <a href="/" class="brand">
+      <img src="/images/logo.svg" alt="AVpartnersspot logo" onerror="this.style.display='none'">
+      <span class="logo">AVpartnersspot</span>
+    </a>
+    <div class="links">
+      <a href="#classes">வகுப்புகள்</a>
+      <a href="#enquiry">தொடர்பு</a>
+      <a href="/login.html">Login</a>
+      <a href="/register.html" class="reg">Register</a>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <span class="emo e1">➗</span>
+    <span class="emo e2">🔬</span>
+    <span class="emo e3">🔤</span>
+    <span class="emo e4">💻</span>
+    <span class="emo e5">📖</span>
+
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="badge">⭐ Grade 6 முதல் 11 வரை</div>
+        <h1>சிறந்த கற்றலுக்கு<br><span>AVpartnersspot</span></h1>
+        <p>எளிமையான விளக்கத்துடன், குறைந்த கட்டணத்தில் உங்கள் பிள்ளையின் வெற்றிக்கான முதல் படி இங்கே!</p>
+        <div class="chips">
+          <span class="chip">➗ Maths</span>
+          <span class="chip">🔬 Science</span>
+          <span class="chip">🔤 English</span>
+          <span class="chip">💻 ICT</span>
+          <span class="chip">📖 Tamil</span>
+        </div>
+        <a href="/register.html" class="btn btn-yellow pulse">🚀 இப்போதே பதிவு செய்யுங்கள்</a>
+        <a href="#enquiry" class="btn btn-white">💬 கேள்வி கேளுங்கள்</a>
+      </div>
+
+      <div class="hero-img">
+        <div class="frame">
+          <img src="/images/hero.jpg" alt="AVpartnersspot வகுப்பு" onerror="this.outerHTML='🎓'">
+        </div>
+        <div class="fcard fc1">Rs. 450<small>ஒரு பாடத்திற்கு</small></div>
+        <div class="fcard fc2">5 பாடங்கள்<small>Grade 6 - 11</small></div>
+      </div>
+    </div>
+
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none">
+      <path fill="#fffdf8" d="M0,40 C240,90 480,0 720,30 C960,60 1200,90 1440,30 L1440,80 L0,80 Z"></path>
+    </svg>
+  </div>
+  
+  
+
+  <div class="stats">
+    <div class="stat"><b>5</b><span>பாடங்கள்</span></div>
+    <div class="stat"><b>6 - 11</b><span>Grades</span></div>
+    <div class="stat"><b>Rs. 450</b><span>ஒரு பாடத்திற்கு</span></div>
+  </div>
+
+  <section id="classes">
+    <h2>எங்கள் வகுப்புகள்</h2>
+    <div class="sub">ஒவ்வொரு பாடத்திற்கும் கட்டணம் Rs. 450</div>
+    <div class="cards">
+      <div class="card c1"><div class="icon">➗</div><h3>Maths</h3><div class="grade">Grade 6 - 11</div><div class="fee">Rs. 450</div></div>
+      <div class="card c2"><div class="icon">🔬</div><h3>Science</h3><div class="grade">Grade 6 - 11</div><div class="fee">Rs. 450</div></div>
+      <div class="card c3"><div class="icon">🔤</div><h3>English</h3><div class="grade">Grade 6 - 11</div><div class="fee">Rs. 450</div></div>
+      <div class="card c4"><div class="icon">💻</div><h3>ICT</h3><div class="grade">Grade 6 - 11</div><div class="fee">Rs. 450</div></div>
+      <div class="card c5"><div class="icon">📖</div><h3>Tamil</h3><div class="grade">Grade 6 - 11</div><div class="fee">Rs. 450</div></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>ஏன் எங்களைத் தேர்ந்தெடுக்க வேண்டும்?</h2>
+    <div class="sub">மாணவர்களின் வெற்றியே எங்கள் நோக்கம்</div>
+    <div class="benefits">
+      <div class="benefit"><div class="big">💡</div><h3>எளிய விளக்கம்</h3><p>கடினமான பாடங்களையும் எளிமையாகப் புரிய வைக்கிறோம்.</p></div>
+      <div class="benefit"><div class="big">💰</div><h3>குறைந்த கட்டணம்</h3><p>ஒரு பாடத்திற்கு Rs. 450 மட்டுமே.</p></div>
+      <div class="benefit"><div class="big">🎯</div><h3>எல்லா வகுப்புகளும்</h3><p>Grade 6 முதல் 11 வரை எல்லோருக்கும் இடமுண்டு.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>சேருவது எப்படி?</h2>
+    <div class="sub">மூன்றே எளிய படிகள்</div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>பதிவு செய்யுங்கள்</h3><p>Register பக்கத்தில் உங்கள் விவரங்களைக் கொடுங்கள்.</p></div>
+      <div class="step"><div class="num">2</div><h3>தொடர்புகொள்ளுங்கள்</h3><p>Call அல்லது WhatsApp மூலம் வகுப்பு நேரத்தை அறியுங்கள்.</p></div>
+      <div class="step"><div class="num">3</div><h3>கற்கத் தொடங்குங்கள்</h3><p>உங்கள் பாடங்களைத் தேர்ந்தெடுத்து வகுப்புகளில் சேருங்கள்.</p></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>எங்கள் வகுப்பறை</h2>
+    <div class="sub">படங்கள்</div>
+    <div class="gallery">
+      <div class="photo g1"><img src="/images/class1.jpg" alt="வகுப்பு 1" onerror="this.parentElement.classList.add('noimg'); this.outerHTML='✏️'"></div>
+      <div class="photo g2"><img src="/images/class2.jpg" alt="வகுப்பு 2" onerror="this.parentElement.classList.add('noimg'); this.outerHTML='📘'"></div>
+      <div class="photo g3"><img src="/images/class3.jpg" alt="வகுப்பு 3" onerror="this.parentElement.classList.add('noimg'); this.outerHTML='🌟'"></div>
+    </div>
+  </section>
+
+  <section class="formbox" id="enquiry">
+    <h2>உங்கள் கேள்வியை அனுப்புங்கள்</h2>
+    <div class="sub">நாங்கள் விரைவில் தொடர்புகொள்வோம்</div>
+    <form action="/enquiry" method="POST">
+      <input name="name" placeholder="உங்கள் பெயர்" required>
+      <input name="phone" placeholder="Phone number" required>
+      <textarea name="message" rows="4" placeholder="எந்த வகுப்பு, எந்தப் பாடம் பற்றிய கேள்வி?" required></textarea>
+      <button type="submit" class="btn btn-main" style="width:100%; margin:0;">அனுப்பு</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>தொடர்புகொள்ள</h2>
+    <p class="phone">📞 0776769256</p>
+    <a href="tel:0776769256" class="btn btn-main">Call செய்ய</a>
+    <a href="https://wa.me/94776769256" class="btn btn-green">WhatsApp</a>
+  </section>
+  <footer>
+    <div class="footer-meta">
+      <a href="tel:0776769256">📞 0776769256</a>
+      <a href="https://www.google.com/maps?q=8.67280,81.20090" target="_blank" rel="noopener noreferrer">📍 Nilaveli (8.67280° N, 81.20090° E)</a>
+    </div>
+    <p>© 2026 AVpartnersspot. எல்லா உரிமைகளும் பாதுகாக்கப்பட்டவை.</p>
+  </footer>
+
+ 
+  <a href="https://wa.me/94776769256" class="wa">💬 WhatsApp</a>
+
+</body>
+</html>
