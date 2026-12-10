@@ -1,41 +1,50 @@
 require('dotenv').config();
 const express = require('express');
-const fs = require('fs');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
+const crypto = require('crypto');
+
 const app = express();
 
-// Admin login விவரங்கள்
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASS = process.env.ADMIN_PASS;
+const SESSION_SECRET = process.env.SESSION_SECRET;
+const MONGODB_URI = process.env.MONGODB_URI;
+const PORT = process.env.PORT || 3000;
 
-if (!ADMIN_USER || !ADMIN_PASS || !process.env.SESSION_SECRET) {
-  console.log('பிழை: .env file-ல் ADMIN_USER, ADMIN_PASS, SESSION_SECRET மூன்றும் வேண்டும்');
+if (!ADMIN_USER || !ADMIN_PASS || !SESSION_SECRET || !MONGODB_URI) {
+  console.log('பிழை: .env file-ல் ADMIN_USER, ADMIN_PASS, SESSION_SECRET, MONGODB_URI நான்கும் வேண்டும்');
   process.exit(1);
 }
 
+app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
-
 app.use(session({
-  secret: process.env.SESSION_SECRET,
+  secret: SESSION_SECRET,
   resave: false,
-  saveUninitialized: false
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax', secure: 'auto', maxAge: 1000 * 60 * 60 * 24 * 7 }
 }));
 
-// users.json-ஐப் படிக்கவும் சேமிக்கவும்
-function readUsers() {
-  if (fs.existsSync('users.json')) {
-    return JSON.parse(fs.readFileSync('users.json'));
-  }
-  return [];
-}
+// ---------- Database மாதிரிகள் ----------
+const User = mongoose.model('User', new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 100 },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true },
+  role: { type: String, default: 'user' },
+  createdAt: { type: Date, default: Date.now }
+}));
 
-function saveUsers(users) {
-  fs.writeFileSync('users.json', JSON.stringify(users, null, 2));
-}
+const Enquiry = mongoose.model('Enquiry', new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 100 },
+  phone: { type: String, required: true, trim: true, maxlength: 30 },
+  message: { type: String, required: true, trim: true, maxlength: 1000 },
+  createdAt: { type: Date, default: Date.now }
+}));
 
-// HTML-ஐப் பாதுகாப்பாகக் காட்ட
+// ---------- உதவி functions ----------
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g, '&amp;')
@@ -44,7 +53,16 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-// Admin password சரிபார்க்கும் function
+function formatDate(d) {
+  return new Date(d).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' });
+}
+
+function safeEqual(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
 function adminAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const [type, encoded] = header.split(' ');
@@ -55,7 +73,7 @@ function adminAuth(req, res, next) {
     const user = decoded.slice(0, i);
     const pass = decoded.slice(i + 1);
 
-    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+    if (safeEqual(user, ADMIN_USER) && safeEqual(pass, ADMIN_PASS)) {
       return next();
     }
   }
@@ -64,62 +82,98 @@ function adminAuth(req, res, next) {
   res.status(401).send('Login தேவை');
 }
 
+function adminPage(title, body) {
+  return `
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>${title} - AVpartnersspot</title>
+      <style>
+        body { font-family: Arial; margin: 0; background: #f4f6fb; }
+        header { background: #4f46e5; color: white; padding: 20px; text-align: center; }
+        .nav { text-align: center; margin: 20px 0; }
+        .nav a { margin: 0 12px; color: #4f46e5; font-weight: bold; }
+        .wrap { overflow-x: auto; }
+        table { border-collapse: collapse; width: 92%; margin: 20px auto; background: white; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #e0e7ff; }
+      </style>
+    </head>
+    <body>
+      <header><h1>${title}</h1></header>
+      <div class="nav"><a href="/admin">Enquiries</a><a href="/admin/students">மாணவர்கள்</a></div>
+      ${body}
+    </body>
+    </html>`;
+}
+
 // ---------- USER SIDE ----------
 
-// Enquiry சேமிப்பது
-app.post('/enquiry', (req, res) => {
-  const { name, phone, message } = req.body;
-
-  let list = [];
-  if (fs.existsSync('enquiries.json')) {
-    list = JSON.parse(fs.readFileSync('enquiries.json'));
+app.post('/enquiry', async (req, res) => {
+  try {
+    await Enquiry.create({
+      name: req.body.name,
+      phone: req.body.phone,
+      message: req.body.message
+    });
+    res.send('<h2>நன்றி! உங்கள் enquiry கிடைத்தது.</h2><a href="/">திரும்பிச் செல்ல</a>');
+  } catch (err) {
+    res.status(400).send('<h2>தகவலைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</h2><a href="/">திரும்பிச் செல்ல</a>');
   }
-
-  list.push({ name, phone, message, date: new Date().toLocaleString() });
-  fs.writeFileSync('enquiries.json', JSON.stringify(list, null, 2));
-
-  res.send('<h2>நன்றி! உங்கள் enquiry கிடைத்தது.</h2><a href="/">திரும்பிச் செல்ல</a>');
 });
 
-// Register
 app.post('/register', async (req, res) => {
-  const { name, email, password } = req.body;
-  const users = readUsers();
-  const cleanEmail = email.trim().toLowerCase();
+  try {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
 
-  if (users.find(u => u.email === cleanEmail)) {
-    return res.send('<h2>இந்த email ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.</h2><a href="/login.html">Login செய்யுங்கள்</a>');
+    if (!name || !email || password.length < 6) {
+      return res.status(400).send('<h2>பெயர், email, குறைந்தது 6 எழுத்து password வேண்டும்.</h2><a href="/register.html">மீண்டும் முயற்சி</a>');
+    }
+
+    const exists = await User.findOne({ email });
+    if (exists) {
+      return res.send('<h2>இந்த email ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.</h2><a href="/login.html">Login செய்யுங்கள்</a>');
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+    await User.create({ name, email, password: hash });
+
+    res.send('<h2>பதிவு வெற்றி! 🎉</h2><a href="/login.html">இப்போது Login செய்யுங்கள்</a>');
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('<h2>பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.</h2><a href="/register.html">திரும்பிச் செல்ல</a>');
   }
-
-  const hash = await bcrypt.hash(password, 10);
-  users.push({ name, email: cleanEmail, password: hash, role: 'user', date: new Date().toLocaleString() });
-  saveUsers(users);
-
-  res.send('<h2>பதிவு வெற்றி! 🎉</h2><a href="/login.html">இப்போது Login செய்யுங்கள்</a>');
 });
 
-// Login
 app.post('/login', async (req, res) => {
-  const users = readUsers();
-  const user = users.find(u => u.email === req.body.email.trim().toLowerCase());
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+    const user = await User.findOne({ email });
 
-  if (user && await bcrypt.compare(req.body.password, user.password)) {
-    req.session.email = user.email;
-    req.session.name = user.name;
-    return res.redirect('/dashboard');
+    if (user && await bcrypt.compare(password, user.password)) {
+      req.session.userId = user._id.toString();
+      req.session.name = user.name;
+      return res.redirect('/dashboard');
+    }
+
+    res.send('<h2>Email அல்லது password தவறு.</h2><a href="/login.html">மீண்டும் முயற்சி</a>');
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('<h2>பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.</h2><a href="/login.html">திரும்பிச் செல்ல</a>');
   }
-
-  res.send('<h2>Email அல்லது password தவறு.</h2><a href="/login.html">மீண்டும் முயற்சி</a>');
 });
 
-// மாணவர் பக்கம்
 app.get('/dashboard', (req, res) => {
-  if (!req.session.email) {
+  if (!req.session.userId) {
     return res.redirect('/login.html');
   }
 
   res.send(`
-    <html><head><meta charset="UTF-8"><title>Dashboard</title></head>
+    <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard</title></head>
     <body style="font-family:Arial; text-align:center; padding:40px; background:#f4f6fb;">
       <h1>வணக்கம், ${escapeHtml(req.session.name)}! 👋</h1>
       <p>இது உங்கள் மாணவர் பக்கம்.</p>
@@ -128,114 +182,93 @@ app.get('/dashboard', (req, res) => {
   `);
 });
 
-// Logout
 app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/'));
 });
 
 // ---------- ADMIN SIDE ----------
 
-// Enquiries-ஐப் பார்ப்பது
-app.get('/admin', adminAuth, (req, res) => {
-  let list = [];
-  if (fs.existsSync('enquiries.json')) {
-    list = JSON.parse(fs.readFileSync('enquiries.json'));
-  }
+app.get('/admin', adminAuth, async (req, res) => {
+  try {
+    const list = await Enquiry.find().sort({ createdAt: -1 });
 
-  const rows = list.map((e, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(e.name)}</td>
-      <td>${escapeHtml(e.phone)}</td>
-      <td>${escapeHtml(e.message)}</td>
-      <td>${escapeHtml(e.date)}</td>
-      <td>
-        <form action="/admin/delete" method="POST" onsubmit="return confirm('நிச்சயமாக நீக்கவா?')">
-          <input type="hidden" name="index" value="${i}">
-          <button type="submit">Delete</button>
-        </form>
-      </td>
-    </tr>`).join('');
+    const rows = list.map((e, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${escapeHtml(e.name)}</td>
+        <td>${escapeHtml(e.phone)}</td>
+        <td>${escapeHtml(e.message)}</td>
+        <td>${escapeHtml(formatDate(e.createdAt))}</td>
+        <td>
+          <form action="/admin/delete" method="POST" onsubmit="return confirm('நிச்சயமாக நீக்கவா?')">
+            <input type="hidden" name="id" value="${e._id}">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>`).join('');
 
-  res.send(`
-    <html>
-    <head>
-      <meta charset="UTF-8">
-      <title>Admin - AVpartnersspot</title>
-      <style>
-        body { font-family: Arial; margin: 0; background: #f4f6fb; }
-        header { background: #4f46e5; color: white; padding: 20px; text-align: center; }
-        table { border-collapse: collapse; width: 90%; margin: 30px auto; background: white; }
-        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        th { background: #e0e7ff; }
-      </style>
-    </head>
-    <body>
-      <header><h1>Admin Dashboard</h1></header>
-            <div style="text-align:center; margin-top:20px;"><a href="/admin/students">மாணவர் பட்டியலைப் பார்க்க →</a></div>
+    res.send(adminPage('Admin Dashboard', `
       <h3 style="text-align:center;">மொத்த Enquiries: ${list.length}</h3>
-      <table>
-        <tr><th>#</th><th>பெயர்</th><th>Phone</th><th>செய்தி</th><th>தேதி</th><th>Action</th></tr>
-        ${rows}
-      </table>
-    </body>
-    </html>
-  `);
-});
-
-// Enquiry-ஐ நீக்குவது
-app.post('/admin/delete', adminAuth, (req, res) => {
-  const index = parseInt(req.body.index);
-
-  if (fs.existsSync('enquiries.json')) {
-    const list = JSON.parse(fs.readFileSync('enquiries.json'));
-
-    if (index >= 0 && index < list.length) {
-      list.splice(index, 1);
-      fs.writeFileSync('enquiries.json', JSON.stringify(list, null, 2));
-    }
+      <div class="wrap">
+        <table>
+          <tr><th>#</th><th>பெயர்</th><th>Phone</th><th>செய்தி</th><th>தேதி</th><th>Action</th></tr>
+          ${rows}
+        </table>
+      </div>`));
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('பிழை ஏற்பட்டது');
   }
-
-  res.redirect('/admin');
 });
-// Admin side: பதிவு செய்த மாணவர்களின் பட்டியல்
-app.get('/admin/students', adminAuth, (req, res) => {
-  const users = readUsers();
 
-  const rows = users.map((u, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(u.name)}</td>
-      <td>${escapeHtml(u.email)}</td>
-      <td>${escapeHtml(u.date)}</td>
-    </tr>`).join('');
+app.post('/admin/delete', adminAuth, async (req, res) => {
+  try {
+    const id = String(req.body.id || '');
+    if (mongoose.isValidObjectId(id)) {
+      await Enquiry.findByIdAndDelete(id);
+    }
+    res.redirect('/admin');
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('பிழை ஏற்பட்டது');
+  }
+});
 
-  res.send(`
-    <html>
-    <head>
-      <meta charset="UTF-8">
-      <title>Students - AVpartnersspot</title>
-      <style>
-        body { font-family: Arial; margin: 0; background: #f4f6fb; }
-        header { background: #4f46e5; color: white; padding: 20px; text-align: center; }
-        table { border-collapse: collapse; width: 90%; margin: 30px auto; background: white; }
-        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        th { background: #e0e7ff; }
-        .nav { text-align: center; margin-top: 20px; }
-      </style>
-    </head>
-    <body>
-      <header><h1>பதிவு செய்த மாணவர்கள்</h1></header>
-      <div class="nav"><a href="/admin">← Enquiries பக்கம்</a></div>
+app.get('/admin/students', adminAuth, async (req, res) => {
+  try {
+    const users = await User.find().sort({ createdAt: -1 });
+
+    const rows = users.map((u, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${escapeHtml(u.name)}</td>
+        <td>${escapeHtml(u.email)}</td>
+        <td>${escapeHtml(formatDate(u.createdAt))}</td>
+      </tr>`).join('');
+
+    res.send(adminPage('பதிவு செய்த மாணவர்கள்', `
       <h3 style="text-align:center;">மொத்த மாணவர்கள்: ${users.length}</h3>
-      <table>
-        <tr><th>#</th><th>பெயர்</th><th>Email</th><th>பதிவு செய்த தேதி</th></tr>
-        ${rows}
-      </table>
-    </body>
-    </html>
-  `);
+      <div class="wrap">
+        <table>
+          <tr><th>#</th><th>பெயர்</th><th>Email</th><th>பதிவு செய்த தேதி</th></tr>
+          ${rows}
+        </table>
+      </div>`));
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('பிழை ஏற்பட்டது');
+  }
 });
-app.listen(3000, () => {
-  console.log('Server is running on http://localhost:3000');
-});
+
+// ---------- Database இணைத்து Server தொடங்குவது ----------
+mongoose.connect(MONGODB_URI)
+  .then(() => {
+    console.log('Database இணைக்கப்பட்டது ✅');
+    app.listen(PORT, () => {
+      console.log('Server is running on port ' + PORT);
+    });
+  })
+  .catch(err => {
+    console.log('Database இணைப்பு தோல்வி:', err.message);
+    process.exit(1);
+  });
