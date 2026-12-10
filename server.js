@@ -109,79 +109,110 @@ function adminPage(title, body) {
 }
 
 // ---------- USER SIDE ----------
+// ---------- USER SIDE ----------
+
+// அழகான செய்திப் பக்கம்
+function msgPage(icon, title, text, href, linkText) {
+  return `<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title} - AVpartnersspot</title>
+  <link rel="icon" href="/images/logo.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth">
+  <div class="auth-card msg">
+    <div class="msg-icon">${icon}</div>
+    <h1>${title}</h1>
+    <p class="auth-sub">${text}</p>
+    <a href="${href}" class="auth-btn btn-link">${linkText}</a>
+  </div>
+</body>
+</html>`;
+}
 
 app.post('/enquiry', async (req, res) => {
-  try {
-    await Enquiry.create({
-      name: req.body.name,
-      phone: req.body.phone,
-      message: req.body.message
-    });
-    res.send('<h2>நன்றி! உங்கள் enquiry கிடைத்தது.</h2><a href="/">திரும்பிச் செல்ல</a>');
-  } catch (err) {
-    res.status(400).send('<h2>தகவலைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</h2><a href="/">திரும்பிச் செல்ல</a>');
-  }
+  const { name, phone, message } = req.body;
+  await Enquiry.create({ name, phone, message });
+  res.send(msgPage('✅', 'நன்றி!', 'உங்கள் enquiry கிடைத்தது. விரைவில் தொடர்புகொள்வோம்.', '/', 'முகப்புப் பக்கத்துக்கு'));
 });
 
 app.post('/register', async (req, res) => {
-  try {
-    const name = String(req.body.name || '').trim();
-    const email = String(req.body.email || '').trim().toLowerCase();
-    const password = String(req.body.password || '');
+  const { name, email, password } = req.body;
+  const cleanEmail = email.trim().toLowerCase();
 
-    if (!name || !email || password.length < 6) {
-      return res.status(400).send('<h2>பெயர், email, குறைந்தது 6 எழுத்து password வேண்டும்.</h2><a href="/register.html">மீண்டும் முயற்சி</a>');
-    }
-
-    const exists = await User.findOne({ email });
-    if (exists) {
-      return res.send('<h2>இந்த email ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.</h2><a href="/login.html">Login செய்யுங்கள்</a>');
-    }
-
-    const hash = await bcrypt.hash(password, 10);
-    await User.create({ name, email, password: hash });
-
-    res.send('<h2>பதிவு வெற்றி! 🎉</h2><a href="/login.html">இப்போது Login செய்யுங்கள்</a>');
-  } catch (err) {
-    console.log(err);
-    res.status(500).send('<h2>பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.</h2><a href="/register.html">திரும்பிச் செல்ல</a>');
+  const exists = await User.findOne({ email: cleanEmail });
+  if (exists) {
+    return res.send(msgPage('⚠️', 'ஏற்கனவே பதிவு உள்ளது', 'இந்த email ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.', '/login.html', 'Login செய்யுங்கள்'));
   }
+
+  const hash = await bcrypt.hash(password, 10);
+  await User.create({ name, email: cleanEmail, password: hash });
+
+  res.send(msgPage('🎉', 'பதிவு வெற்றி!', 'உங்கள் கணக்கு தயார். இப்போது Login செய்யலாம்.', '/login.html', 'Login செய்யுங்கள்'));
 });
 
 app.post('/login', async (req, res) => {
-  try {
-    const email = String(req.body.email || '').trim().toLowerCase();
-    const password = String(req.body.password || '');
-    const user = await User.findOne({ email });
+  const user = await User.findOne({ email: req.body.email.trim().toLowerCase() });
 
-    if (user && await bcrypt.compare(password, user.password)) {
-      req.session.userId = user._id.toString();
-      req.session.name = user.name;
-      return res.redirect('/dashboard');
-    }
-
-    res.send('<h2>Email அல்லது password தவறு.</h2><a href="/login.html">மீண்டும் முயற்சி</a>');
-  } catch (err) {
-    console.log(err);
-    res.status(500).send('<h2>பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.</h2><a href="/login.html">திரும்பிச் செல்ல</a>');
+  if (user && await bcrypt.compare(req.body.password, user.password)) {
+    req.session.email = user.email;
+    req.session.name = user.name;
+    return res.redirect('/dashboard');
   }
+
+  res.send(msgPage('❌', 'Login தவறு', 'Email அல்லது password தவறு.', '/login.html', 'மீண்டும் முயற்சி'));
 });
 
 app.get('/dashboard', (req, res) => {
-  if (!req.session.userId) {
+  if (!req.session.email) {
     return res.redirect('/login.html');
   }
 
-  res.send(`
-    <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard</title></head>
-    <body style="font-family:Arial; text-align:center; padding:40px; background:#f4f6fb;">
-      <h1>வணக்கம், ${escapeHtml(req.session.name)}! 👋</h1>
-      <p>இது உங்கள் மாணவர் பக்கம்.</p>
-      <a href="/logout">Logout</a>
-    </body></html>
-  `);
-});
+  res.send(`<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - AVpartnersspot</title>
+  <link rel="icon" href="/images/logo.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="dash">
+  <nav class="dash-nav">
+    <a href="/" class="dash-brand">
+      <img src="/images/logo.png" alt="logo" onerror="this.style.display='none'">
+      <span>AVpartnersspot</span>
+    </a>
+    <a href="/logout" class="dash-logout">Logout</a>
+  </nav>
 
+  <div class="dash-hero">
+    <h1>வணக்கம், ${escapeHtml(req.session.name)}! 👋</h1>
+    <p>உங்கள் கற்றல் பயணத்துக்கு வரவேற்கிறோம்.</p>
+  </div>
+
+  <main class="dash-main">
+    <h2>எங்கள் வகுப்புகள்</h2>
+    <div class="dash-cards">
+      <div class="dc c1"><div class="ic">➗</div><h3>Maths</h3><small>Grade 6 - 11</small><div class="fee">Rs. 450</div></div>
+      <div class="dc c2"><div class="ic">🔬</div><h3>Science</h3><small>Grade 6 - 11</small><div class="fee">Rs. 450</div></div>
+      <div class="dc c3"><div class="ic">🔤</div><h3>English</h3><small>Grade 6 - 11</small><div class="fee">Rs. 450</div></div>
+      <div class="dc c4"><div class="ic">💻</div><h3>ICT</h3><small>Grade 6 - 11</small><div class="fee">Rs. 450</div></div>
+      <div class="dc c5"><div class="ic">📖</div><h3>Tamil</h3><small>Grade 6 - 11</small><div class="fee">Rs. 450</div></div>
+    </div>
+
+    <div class="dash-contact">
+      <p>வகுப்பு நேரம் அறிய தொடர்புகொள்ளுங்கள்</p>
+      <a href="tel:0776769256" class="dbtn call">📞 Call செய்ய</a>
+      <a href="https://wa.me/94776769256" class="dbtn wa">💬 WhatsApp</a>
+    </div>
+  </main>
+</body>
+</html>`);
+});
 app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/'));
 });
