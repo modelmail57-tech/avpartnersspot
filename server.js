@@ -134,14 +134,26 @@ function msgPage(icon, title, text, href, linkText) {
 }
 
 app.post('/enquiry', async (req, res) => {
-  const { name, phone, message } = req.body;
+  const name = String(req.body.name || '').trim();
+  const phone = String(req.body.phone || '').trim();
+  const message = String(req.body.message || '').trim();
+
+  if (name.length < 2 || !/^[0-9]{10}$/.test(phone) || message.length < 3) {
+    return res.send(msgPage('⚠️', 'தகவல் சரியில்லை', 'பெயர், 10 இலக்க phone எண், செய்தி மூன்றையும் சரியாகக் கொடுங்கள்.', '/#enquiry', 'திரும்பிச் செல்ல'));
+  }
+
   await Enquiry.create({ name, phone, message });
   res.send(msgPage('✅', 'நன்றி!', 'உங்கள் enquiry கிடைத்தது. விரைவில் தொடர்புகொள்வோம்.', '/', 'முகப்புப் பக்கத்துக்கு'));
 });
 
 app.post('/register', async (req, res) => {
-  const { name, email, password } = req.body;
-  const cleanEmail = email.trim().toLowerCase();
+  const name = String(req.body.name || '').trim();
+  const cleanEmail = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || password.length < 6) {
+    return res.send(msgPage('⚠️', 'தகவல் சரியில்லை', 'பெயர், சரியான email, குறைந்தது 6 எழுத்து password கொடுங்கள்.', '/register.html', 'திரும்பிச் செல்ல'));
+  }
 
   const exists = await User.findOne({ email: cleanEmail });
   if (exists) {

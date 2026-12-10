@@ -15,17 +15,18 @@
     </a>
     <h1>புதிய கணக்கு 🎓</h1>
     <p class="auth-sub">சில விநாடிகளில் பதிவு செய்யுங்கள்</p>
-    <form action="/register" method="POST">
+        <form action="/register" method="POST">
       <label for="name">பெயர்</label>
-      <input id="name" name="name" placeholder="உங்கள் பெயர்" required>
+      <input id="name" name="name" data-rule="name" placeholder="உங்கள் பெயர்" required>
       <label for="email">Email</label>
-      <input id="email" name="email" type="email" placeholder="you@gmail.com" required>
+      <input id="email" name="email" type="email" data-rule="email" placeholder="you@gmail.com" required>
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" placeholder="குறைந்தது 6 எழுத்து" minlength="6" required>
+      <input id="password" name="password" type="password" data-rule="password" placeholder="குறைந்தது 6 எழுத்து" required>
       <button type="submit" class="auth-btn">பதிவு செய்</button>
     </form>
     <p class="auth-foot">ஏற்கனவே கணக்கு உள்ளதா? <a href="/login.html">Login</a></p>
     <a href="/" class="back">← முகப்புப் பக்கத்துக்கு</a>
   </div>
+  <script src="/validate.js"></script>
 </body>
 </html>
