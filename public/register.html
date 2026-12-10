@@ -4,22 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register - AVpartnersspot</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #f4f6fb; text-align: center; padding: 40px; }
-    form { max-width: 350px; margin: auto; text-align: left; background: white; padding: 25px; border-radius: 10px; }
-    input { width: 100%; padding: 10px; margin-bottom: 15px; box-sizing: border-box; }
-    button { background: #4f46e5; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; }
-  </style>
+  <link rel="icon" href="/images/logo.png">
+  <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-    <a href="/"><img src="/images/logo.png" alt="AVpartnersspot" style="height:70px;" onerror="this.style.display='none'"></a>
-  <h1>மாணவர் பதிவு</h1>
-  <form action="/register" method="POST">
-    <input name="name" placeholder="உங்கள் பெயர்" required>
-    <input name="email" type="email" placeholder="Email" required>
-    <input name="password" type="password" placeholder="Password (குறைந்தது 6 எழுத்து)" minlength="6" required>
-    <button type="submit">பதிவு செய்</button>
-  </form>
-  <p>ஏற்கனவே பதிவு செய்துவிட்டீர்களா? <a href="/login.html">Login</a></p>
+<body class="auth">
+  <div class="auth-card">
+    <a href="/" class="auth-brand">
+      <img src="/images/logo.png" alt="logo" onerror="this.style.display='none'">
+      <span>AVpartnersspot</span>
+    </a>
+    <h1>புதிய கணக்கு 🎓</h1>
+    <p class="auth-sub">சில விநாடிகளில் பதிவு செய்யுங்கள்</p>
+    <form action="/register" method="POST">
+      <label for="name">பெயர்</label>
+      <input id="name" name="name" placeholder="உங்கள் பெயர்" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="you@gmail.com" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="குறைந்தது 6 எழுத்து" minlength="6" required>
+      <button type="submit" class="auth-btn">பதிவு செய்</button>
+    </form>
+    <p class="auth-foot">ஏற்கனவே கணக்கு உள்ளதா? <a href="/login.html">Login</a></p>
+    <a href="/" class="back">← முகப்புப் பக்கத்துக்கு</a>
+  </div>
 </body>
 </html>
