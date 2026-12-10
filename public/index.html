@@ -6,6 +6,30 @@
   <title>AVpartnersspot - Grade 6 to 11 Tuition</title>
     <link rel="icon" href="/images/logo.svg">
   <style>
+        /* Phone-க்கான அமைப்பு */
+    @media (max-width: 700px) {
+      nav { padding: 8px 12px; flex-wrap: nowrap; gap: 8px; }
+      .brand img { height: 40px; }
+      nav .links { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+      nav .links a { margin-left: 0; padding: 6px 8px; font-size: 14px; }
+      nav .links a[href^="#"] { display: none; }
+      nav .links .reg { padding: 8px 14px; }
+
+      .hero { padding: 40px 16px 90px; }
+      .hero-inner { flex-direction: column; text-align: center; gap: 24px; }
+      .hero-text { flex: none; width: 100%; position: relative; z-index: 5; }
+      .hero-text h1 { font-size: 28px; }
+      .hero-text p { font-size: 16px; }
+      .hero-text .btn { display: block; width: 100%; margin: 10px 0; }
+      .hero-img { flex: none; width: 100%; }
+      .frame { height: 220px; max-width: 320px; }
+
+      .fcard, .blob, .emo { display: none; }
+      .stats { margin: -25px 16px 0; }
+
+      .wa { right: 14px; bottom: 14px; width: 54px; height: 54px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0; }
+      .wa::before { content: "💬"; font-size: 26px; }
+    }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { font-family: Arial, sans-serif; margin: 0; background: #fffdf8; color: #1f2937; }
@@ -138,7 +162,6 @@ footer { background: #1f2937;color: #eaedf0; font-weight: bold; text-align: cent
   <nav>
      <a href="/" class="brand">
       <img src="/images/logo.svg" alt="AVpartnersspot logo" onerror="this.style.display='none'">
-      <span class="logo">AVpartnersspot</span>
     </a>
     <div class="links">
       <a href="#classes">வகுப்புகள்</a>
